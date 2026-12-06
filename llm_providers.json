@@ -1,0 +1,83 @@
+{
+  "providers": [
+    {
+      "name": "openai-primary",
+      "type": "openai",
+      "api_base_url": "https://api.openai.com/v1",
+      "api_key": "${OPENAI_API_KEY}",
+      "models": [
+        {"id": "gpt-4o", "purpose": "primary", "max_tokens": 128000},
+        {"id": "gpt-4o-mini", "purpose": "fast", "max_tokens": 128000},
+        {"id": "gpt-4-turbo", "purpose": "reasoning", "max_tokens": 128000}
+      ],
+      "is_primary": true,
+      "is_fallback": false,
+      "timeout_seconds": 60,
+      "max_retries": 3,
+      "rate_limit_rpm": 60,
+      "rate_limit_tpm": 100000
+    },
+    {
+      "name": "azure-openai",
+      "type": "azure",
+      "api_base_url": "https://your-resource.openai.azure.com/",
+      "api_key": "${AZURE_OPENAI_API_KEY}",
+      "models": [
+        {"id": "gpt-4o", "purpose": "primary", "max_tokens": 128000},
+        {"id": "gpt-4o-mini", "purpose": "fast", "max_tokens": 128000}
+      ],
+      "is_primary": false,
+      "is_fallback": false,
+      "timeout_seconds": 60,
+      "max_retries": 3,
+      "rate_limit_rpm": 60,
+      "rate_limit_tpm": 100000
+    },
+    {
+      "name": "freellm-fallback",
+      "type": "openai_compatible",
+      "api_base_url": "https://free-llm-api.example.com/v1",
+      "api_key": "${FREELLM_API_KEY}",
+      "models": [
+        {"id": "llama-3.1-70b", "purpose": "fallback", "max_tokens": 8192},
+        {"id": "mixtral-8x7b", "purpose": "fast", "max_tokens": 4096}
+      ],
+      "is_primary": false,
+      "is_fallback": true,
+      "timeout_seconds": 120,
+      "max_retries": 2,
+      "rate_limit_rpm": 30,
+      "rate_limit_tpm": 50000
+    },
+    {
+      "name": "ollama-local",
+      "type": "ollama",
+      "api_base_url": "http://localhost:11434/v1",
+      "api_key": "ollama",
+      "models": [
+        {"id": "llama3.1:70b", "purpose": "fallback", "max_tokens": 8192},
+        {"id": "codellama:34b", "purpose": "code", "max_tokens": 4096}
+      ],
+      "is_primary": false,
+      "is_fallback": false,
+      "timeout_seconds": 180,
+      "max_retries": 2,
+      "rate_limit_rpm": 10,
+      "rate_limit_tpm": 10000
+    }
+  ],
+  "routing": {
+    "default": "openai-primary",
+    "fallback_chain": ["openai-primary", "freellm-fallback", "ollama-local"],
+    "task_overrides": {
+      "financial_analysis": "openai-primary",
+      "procurement_analysis": "openai-primary",
+      "report_writing": "openai-primary",
+      "risk_assessment": "openai-primary",
+      "control_evaluation": "openai-primary",
+      "evidence_review": "openai-primary",
+      "simple_qa": "freellm-fallback",
+      "code_generation": "ollama-local"
+    }
+  }
+}
